@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Социальная перцепция: Интерактивная игра</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #3949ab, #1a237e);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 5px solid #ff9800;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .game-area {
+            padding: 25px;
+            min-height: 600px;
+        }
+        
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .theory-card {
+            background-color: #f5f7ff;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 6px solid #3949ab;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .theory-card h2 {
+            color: #1a237e;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .theory-card p {
+            line-height: 1.7;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .key-terms {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .term {
+            background-color: #e8eaf6;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #1a237e;
+        }
+        
+        .task-card {
+            background-color: #fff;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border: 2px solid #e8eaf6;
+        }
+        
+        .task-title {
+            color: #ff9800;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .person-card {
+            display: flex;
+            background-color: #f9f9ff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            align-items: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        
+        .person-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            border-color: #3949ab;
+        }
+        
+        .person-card.selected {
+            border-color: #ff9800;
+            background-color: #fff8e1;
+        }
+        
+        .person-img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 20px;
+            border: 4px solid #e8eaf6;
+        }
+        
+        .person-info {
+            flex: 1;
+        }
+        
+        .person-name {
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: #1a237e;
+            margin-bottom: 5px;
+        }
+        
+        .person-desc {
+            color: #555;
+            line-height: 1.5;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .option {
+            background-color: #f5f7ff;
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+        
+        .option:hover {
+            background-color: #e8eaf6;
+            transform: translateY(-3px);
+        }
+        
+        .option.selected {
+            background-color: #e3f2fd;
+            border-color: #2196f3;
+        }
+        
+        .feedback {
+            background-color: #e8f5e9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+            border-left: 5px solid #4caf50;
+            display: none;
+        }
+        
+        .feedback.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .feedback h3 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 200px;
+            justify-content: center;
+        }
+        
+        .btn-primary {
+            background-color: #3949ab;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #303f9f;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(57, 73, 171, 0.4);
+        }
+        
+        .btn-secondary {
+            background-color: #ff9800;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #f57c00;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.4);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            color: #3949ab;
+            border: 2px solid #3949ab;
+        }
+        
+        .btn-outline:hover {
+            background-color: #3949ab;
+            color: white;
+        }
+        
+        .progress-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            padding: 15px 25px;
+            background-color: #f5f7ff;
+            border-radius: 10px;
+        }
+        
+        .progress-bar {
+            flex-grow: 1;
+            height: 12px;
+            background-color: #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 0 20px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #3949ab, #7986cb);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            font-weight: 700;
+            color: #1a237e;
+            white-space: nowrap;
+        }
+        
+        .results-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .result-card {
+            background-color: #f5f7ff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .result-card h3 {
+            color: #1a237e;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e8eaf6;
+        }
+        
+        .conclusion {
+            background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+        
+        .conclusion h2 {
+            color: #1a237e;
+            margin-bottom: 15px;
+        }
+        
+        .icon {
+            font-size: 1.5rem;
+        }
+        
+        .score-display {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #1a237e, #3949ab);
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .score-number {
+            font-size: 4rem;
+            font-weight: 800;
+            color: #ff9800;
+            margin: 10px 0;
+        }
+        
+        .score-text {
+            font-size: 1.3rem;
+            opacity: 0.9;
+        }
+        
+        @media (max-width: 768px) {
+            .person-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .person-img {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+            
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn {
+                min-width: 100%;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            .progress-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .progress-bar {
+                width: 100%;
+                margin: 0;
+            }
+        }
+        
+        .scenario {
+            background-color: #f9f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid #3949ab;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-brain icon"></i> Социальная перцепция</h1>
+            <div class="subtitle">Интерактивная игра по социальной психологии для студентов вуза</div>
+        </header>
+        
+        <div class="progress-container">
+            <div class="progress-text">Прогресс:</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">1/5</div>
+        </div>
+        
+        <div class="game-area">
+            <!-- Экран теории -->
+            <div id="screenTheory" class="screen active">
+                <div class="theory-card">
+                    <h2><i class="fas fa-book-open icon"></i> Что такое социальная перцепция?</h2>
+                    <p><strong>Социальная перцепция</strong> — это процесс восприятия, понимания и оценки людьми социальных объектов: других людей, самих себя, групп, социальных общностей и ситуаций.</p>
+                    <p>Это сложный процесс, который включает формирование первого впечатления, механизмы каузальной атрибуции, стереотипизацию, идентификацию и эмпатию.</p>
+                    
+                    <div class="key-terms">
+                        <div class="term">Первое впечатление</div>
+                        <div class="term">Каузальная атрибуция</div>
+                        <div class="term">Стереотипизация</div>
+                        <div class="term">Эффект ореола</div>
+                        <div class="term">Эмпатия</div>
+                        <div class="term">Идентификация</div>
+                        <div class="term">Рефлексия</div>
+                        <div class="term">Проекция</div>
+                    </div>
+                </div>
+                
+                <div class="task-card">
+                    <h3 class="task-title"><i class="fas fa-tasks icon"></i> Цель игры</h3>
+                    <p>В этой игре вы пройдете через несколько этапов, которые помогут вам понять механизмы социальной перцепции на практике. Вы будете анализировать ситуации, делать выводы о людях и видеть, как работают психологические эффекты восприятия.</p>
+                    <p>Игра состоит из 5 частей, каждая из которых иллюстрирует разные аспекты социальной перцепции.</p>
+                </div>
+                
+                <div class="buttons">
+                    <button class="btn btn-primary" id="startGameBtn">
+                        Начать игру <i class="fas fa-play-circle icon"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Экран 1: Первое впечатление -->
+            <div id="screenFirstImpression" class="screen">
+                <div class="theory-card">
+                    <h2><i class="fas fa-eye icon"></i> Первое впечатление</h2>
+                    <p>Формирование первого впечатления о человеке происходит в первые 7-17 секунд знакомства. На это впечатление влияют: внешность, голос, манера речи, жесты, одежда и контекст ситуации.</p>
+                    <p>Эффект первичности: информация, полученная первой, влияет на последующее восприятие человека.</p>
+                </div>
+                
+                <div class="task-card">
+                    <h3 class="task-title"><i class="fas fa-user-friends icon"></i> Задание 1: Анализ первого впечатления</h3>
+                    <p>Посмотрите на трех людей ниже. Опираясь только на их фотографию и краткое описание, попробуйте предположить, какими чертами характера они обладают.</p>
+                    
+                    <div class="person-card" data-person="1">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" class="person-img" alt="Молодой человек">
+                        <div class="person-info">
+                            <div class="person-name">Алексей, 28 лет</div>
+                            <div class="person-desc">Работает в IT-компании, фотографировался после рабочего дня. Любит активный отдых и путешествия.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="person-card" data-person="2">
+                        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" class="person-img" alt="Женщина">
+                        <div class="person-info">
+                            <div class="person-name">Мария, 35 лет</div>
+                            <div class="person-desc">Преподаватель в университете, сфотографирована в перерыве между лекциями. Увлекается литературой и искусством.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="person-card" data-person="3">
+                        <img src="https://images.unsplash.com/photo-1507591064344-4c6ce005-128?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" class="person-img" alt="Мужчина">
+                        <div class="person-info">
+                            <div class="person-name">Дмитрий, 42 года</div>
+                            <div class="person-desc">Владелец небольшого кафе, фотография сделана на рабочем месте. Играет на гитаре и занимается благотворительностью.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="feedback" id="feedback1">
+                        <h3><i class="fas fa-lightbulb icon"></i> Объяснение</h3>
+                        <p>Первое впечатление часто формируется на основе стереотипов и ограниченной информации. В реальности люди сложнее, чем кажутся на первый взгляд. Например, IT-специалист может быть не только технически подкованным, но и творческим человеком, а преподаватель — иметь активное хобби, не связанное с работой.</p>
+                        <p>Исследования показывают, что точность первого впечатления составляет всего 30-50%.</p>
+                    </div>
+                </div>
+                
+                <div class="buttons">
+                    <button class="btn btn-outline" id="backToTheoryBtn">
+                        <i class="fas fa-arrow-left icon"></i> Назад
+                    </button>
+                    <button class="btn btn-primary" id="nextToAttributionBtn">
+                        Далее <i class="fas fa-arrow-right icon"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Экран 2: Каузальная атрибуция -->
+            <div id="screenAttribution" class="screen">
+                <div class="theory-card">
+                    <h2><i class="fas fa-search icon"></i> Каузальная атрибуция</h2>
+                    <p>Каузальная атрибуция — процесс объяснения причин своего и чужого поведения. Люди склонны приписывать причины поведения либо внутренним факторам (черты характера, способности), либо внешним (обстоятельства, ситуация).</p>
+                    <p><strong>Фундаментальная ошибка атрибуции</strong>: склонность объяснять поведение других людей их личностными особенностями, а свое поведение — внешними обстоятельствами.</p>
+                </div>
+                
+                <div class="task-card">
+                    <h3 class="task-title"><i class="fas fa-question-circle icon"></i> Задание 2: Причины поведения</h3>
+                    <p>Прочитайте ситуацию и выберите, как вы объясните поведение человека:</p>
+                    
+                    <div class="scenario">
+                        <p><strong>Ситуация:</strong> Вы видите, как коллега опоздал на важное совещание на 15 минут. Все участники уже собрались и ждут его.</p>
+                    </div>
+                    
+                    <p>Как вы объясните его опоздание?</p>
+                    
+                    <div class="options-container">
+                        <div class="option" data-answer="internal">
+                            <strong>Внутренние причины:</strong> Он безответственный, неорганизованный человек, который не уважает время других.
+                        </div>
+                        <div class="option" data-answer="external">
+                            <strong>Внешние причины:</strong> Возможно, у него были непредвиденные обстоятельства: пробки, проблемы с транспортом, семейные обстоятельства.
+                        </div>
+                        <div class="option" data-answer="both">
+                            <strong>Комбинация причин:</strong> Могло случиться что-то непредвиденное, но ответственный человек предупредил бы о возможном опоздании.
+                        </div>
+                    </div>
+                    
+                    <div class="feedback" id="feedback2">
+                        <h3><i class="fas fa-lightbulb icon"></i> Объяснение</h3>
+                        <p>В социальной психологии есть понятие <strong>фундаментальной ошибки атрибуции</strong>: мы склонны объяснять поведение других людей их личностными особенностями (диспозиционная атрибуция), а свое поведение — внешними обстоятельствами (ситуационная атрибуция).</p>
+                        <p>Если бы опоздали мы сами, мы скорее объяснили бы это пробками или другими обстоятельствами. Но когда опаздывает другой, мы склонны думать, что он безответственный.</p>
+                    </div>
+                </div>
+                
+                <div class="buttons">
+                    <button class="btn btn-outline" id="backToFirstImpressionBtn">
+                        <i class="fas fa-arrow-left icon"></i> Назад
+                    </button>
+                    <button class="btn btn-primary" id="nextToStereotypesBtn">
+                        Далее <i class="fas fa-arrow-right icon"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Экран 3: Стереотипы -->
+            <div id="screenStereotypes" class="screen">
+                <div class="theory-card">
+                    <h2><i class="fas fa-clone icon"></i> Стереотипы в восприятии</h2>
+                    <p>Стереотипы — это упрощенные, схематизированные образы социальных объектов, разделяемые значительным числом членов социальной группы. Они помогают быстро категоризировать информацию, но часто приводят к ошибкам восприятия.</p>
+                </div>
+                
+                <div class="task-card">
+                    <h3 class="task-title"><i class="fas fa-balance-scale icon"></i> Задание 3: Распознавание стереотипов</h3>
+                    <p>Прочитайте утверждения и определите, какие из них являются стереотипами:</p>
+                    
+                    <div class="options-container">
+                        <div class="option" data-stereotype="true">
+                            Все программисты — интроверты, которые плохо общаются с людьми.
+                        </div>
+                        <div class="option" data-stereotype="false">
+                            Люди, занимающиеся творчеством, часто мыслят нестандартно.
+                        </div>
+                        <div class="option" data-stereotype="true">
+                            Женщины более эмоциональны, чем мужчины.
+                        </div>
+                        <div class="option" data-stereotype="false">
+                            Пожилые люди имеют больше жизненного опыта, чем молодые.
+                        </div>
+                        <div class="option" data-stereotype="true">
+                            Блондинки менее умны, чем брюнетки.
+                        </div>
+                        <div class="option" data-stereotype="false">
+                            Студенты технических специальностей часто изучают математику и физику.
+                        </div>
+                    </div>
+                    
+                    <div class="feedback" id="feedback3">
+                        <h3><i class="fas fa-lightbulb icon"></i> Объяснение</h3>
+                        <p><strong>Стереотипы</strong> — это обобщенные убеждения о группах людей, которые:</p>
+                        <ul style="padding-left: 20px; margin: 10px 0;">
+                            <li>Основаны на предубеждениях, а не на личном опыте</li>
+                            <li>Приписывают всем членам группы одинаковые характеристики</li>
+                            <li>Часто содержат негативную оценку</li>
+                            <li>Трудно изменяются даже при наличии противоречивой информации</li>
+                        </ul>
+                        <p>В то время как обобщения, основанные на статистике или фактах, не являются стереотипами, если они не содержат предвзятости.</p>
+                    </div>
+                </div>
+                
+                <div class="buttons">
+                    <button class="btn btn-outline" id="backToAttributionBtn">
+                        <i class="fas fa-arrow-left icon"></i> Назад
+                    </button>
+                    <button class="btn btn-primary" id="nextToEffectsBtn">
+                        Далее <i class="fas fa-arrow-right icon"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Экран 4: Эффекты восприятия -->
+            <div id="screenEffects" class="screen">
+                <div class="theory-card">
+                    <h2><i class="fas fa-magic icon"></i> Эффекты восприятия</h2>
+                    <p>В социальной перцепции существуют различные эффекты, которые искажают наше восприятие других людей:</p>
+                    <ul style="padding-left: 20px; margin: 15px 0;">
+                        <li><strong>Эффект ореола</strong> — общее благоприятное или неблагоприятное впечатление о человеке влияет на оценку его отдельных качеств</li>
+                        <li><strong>Эффект первичности</strong> — первая информация о человеке имеет большее значение</li>
+                        <li><strong>Эффект новизны</strong> — последняя информация также может перевешивать предыдущую</li>
+                        <li><strong>Эффект проекции</strong> — приписывание другим своих собственных качеств и состояний</li>
+                    </ul>
+                </div>
+                
+                <div class="task-card">
+                    <h3 class="task-title"><i class="fas fa-puzzle-piece icon"></i> Задание 4: Распознавание эффектов восприятия</h3>
+                    <p>Прочитайте ситуации и определите, какой эффект восприятия в них проявляется:</p>
+                    
+                    <div class="scenario">
+                        <p><strong>Ситуация 1:</strong> Преподаватель считает, что студент, который хорошо отвечает на семинарах, также должен отлично писать контрольные работы.</p>
+                        <div class="options-container">
+                            <div class="option" data-effect="halo">Эффект ореола</div>
+                            <div class="option" data-effect="primacy">Эффект первичности</div>
+                            <div class="option" data-effect="projection">Эффект проекции</div>
+                        </div>
+                    </div>
+                    
+                    <div class="scenario">
+                        <p><strong>Ситуация 2:</strong> После того как коллега помог вам с проектом, вы стали замечать в нем только положительные качества, хотя раньше обращали внимание и на недостатки.</p>
+                        <div class="options-container">
+                            <div class="option" data-effect="halo">Эффект ореола</div>
+                            <div class="option" data-effect="novelty">Эффект новизны</div>
+                            <div class="option" data-effect="projection">Эффект проекции</div>
+                        </div>
+                    </div>
+                    
+                    <div class="scenario">
+                        <p><strong>Ситуация 3:</strong> Вы думаете, что ваш друг разделяет ваши политические взгляды, потому что вам приятно общаться с ним.</p>
+                        <div class="options-container">
+                            <div class="option" data-effect="halo">Эффект ореола</div>
+                            <div class="option" data-effect="primacy">Эффект первичности</div>
+                            <div class="option" data-effect="projection">Эффект проекции</div>
+                        </div>
+                    </div>
+                    
+                    <div class="feedback" id="feedback4">
+                        <h3><i class="fas fa-lightbulb icon"></i> Объяснение</h3>
+                        <p><strong>Эффект ореола</strong>: общее впечатление о человеке влияет на оценку его отдельных качеств.</p>
+                        <p><strong>Эффект проекции</strong>: приписывание другим людям своих собственных мыслей, чувств, мотивов.</p>
+                        <p><strong>Эффект новизны</strong>: новая информация о человеке может перевесить предыдущую.</p>
+                        <p>Эти эффекты часто работают неосознанно, искажая наше восприятие других людей.</p>
+                    </div>
+                </div>
+                
+                <div class="buttons">
+                    <button class="btn btn-outline" id="backToStereotypesBtn">
+                        <i class="fas fa-arrow-left icon"></i> Назад
+                    </button>
+                    <button class="btn btn-primary" id="nextToResultsBtn">
+                        К результатам <i class="fas fa-chart-bar icon"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Экран результатов -->
+            <div id="screenResults" class="screen">
+                <div class="score-display">
+                    <h2>Игра завершена!</h2>
+                    <div class="score-number" id="finalScore">0/12</div>
+                    <div class="score-text" id="scoreMessage">Ваш результат</div>
+                </div>
+                
+                <div class="theory-card">
+                    <h2><i class="fas fa-graduation-cap icon"></i> Рефлексия и выводы</h2>
+                    <p>Социальная перцепция — сложный процесс, подверженный множеству искажений. Понимание этих механизмов позволяет:</p>
+                    <ul style="padding-left: 20px; margin: 15px 0;">
+                        <li>Осознавать собственные когнитивные искажения при восприятии других людей</li>
+                        <li>Более критично относиться к первому впечатлению</li>
+                        <li>Избегать фундаментальной ошибки атрибуции</li>
+                        <li>Распознавать и контролировать влияние стереотипов</li>
+                        <li>Улучшать межличностное общение и понимание</li>
+                    </ul>
+                </div>
+                
+                <div class="conclusion">
+                    <h2><i class="fas fa-bullseye icon"></i> Ключевые выводы</h2>
+                    <p>1. <strong>Первое впечатление</strong> формируется быстро, но часто бывает ошибочным.</p>
+                    <p>2. Мы склонны объяснять поведение других <strong>внутренними причинами</strong>, а свое — внешними (фундаментальная ошибка атрибуции).</p>
+                    <p>3. <strong>Стереотипы</strong> экономят когнитивные ресурсы, но приводят к упрощению и предвзятости.</p>
+                    <p>4. <strong>Эффекты восприятия</strong> (ореола, проекции и др.) искажают наше восприятие других людей.</p>
+                    <p>5. Осознание этих механизмов помогает улучшить социальное взаимодействие и уменьшить предубеждения.</p>
+                </div>
+                
+                <div class="buttons">
+                    <button class="btn btn-outline" id="backToEffectsBtn">
+                        <i class="fas fa-arrow-left icon"></i> Назад
+                    </button>
+                    <button class="btn btn-secondary" id="restartGameBtn">
+                        <i class="fas fa-redo-alt icon"></i> Пройти заново
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Данные игры
+        const gameData = {
+            currentScreen: 'theory',
+            score: 0,
+            maxScore: 12,
+            answers: {
+                firstImpression: null,
+                attribution: null,
+                stereotypes: [],
+                effects: []
+            },
+            correctAnswers: {
+                attribution: 'both',
+                stereotypes: [true, false, true, false, true, false],
+                effects: ['halo', 'halo', 'projection']
+            }
+        };
+
+        // Элементы DOM
+        const screens = {
+            theory: document.getElementById('screenTheory'),
+            firstImpression: document.getElementById('screenFirstImpression'),
+            attribution: document.getElementById('screenAttribution'),
+            stereotypes: document.getElementById('screenStereotypes'),
+            effects: document.getElementById('screenEffects'),
+            results: document.getElementById('screenResults')
+        };
+
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        
+        // Инициализация игры
+        function initGame() {
+            // Обработчики для навигации
+            document.getElementById('startGameBtn').addEventListener('click', () => showScreen('firstImpression'));
+            
+            // Навигация между экранами
+            document.getElementById('backToTheoryBtn').addEventListener('click', () => showScreen('theory'));
+            document.getElementById('nextToAttributionBtn').addEventListener('click', () => {
+                showFeedback('feedback1');
+                setTimeout(() => showScreen('attribution'), 1500);
+            });
+            
+            document.getElementById('backToFirstImpressionBtn').addEventListener('click', () => showScreen('firstImpression'));
+            document.getElementById('nextToStereotypesBtn').addEventListener('click', () => {
+                checkAttributionAnswer();
+                setTimeout(() => showScreen('stereotypes'), 1500);
+            });
+            
+            document.getElementById('backToAttributionBtn').addEventListener('click', () => showScreen('attribution'));
+            document.getElementById('nextToEffectsBtn').addEventListener('click', () => {
+                checkStereotypesAnswer();
+                setTimeout(() => showScreen('effects'), 1500);
+            });
+            
+            document.getElementById('backToStereotypesBtn').addEventListener('click', () => showScreen('stereotypes'));
+            document.getElementById('nextToResultsBtn').addEventListener('click', () => {
+                checkEffectsAnswer();
+                calculateScore();
+                showScreen('results');
+            });
+            
+            document.getElementById('backToEffectsBtn').addEventListener('click', () => showScreen('effects'));
+            document.getElementById('restartGameBtn').addEventListener('click', restartGame);
+            
+            // Обработчики для выбора ответов
+            setupFirstImpressionCards();
+            setupAttributionOptions();
+            setupStereotypeOptions();
+            setupEffectsOptions();
+            
+            // Инициализация прогресса
+            updateProgress();
+        }
+        
+        // Настройка карточек первого впечатления
+        function setupFirstImpressionCards() {
+            const cards = document.querySelectorAll('.person-card');
+            cards.forEach(card => {
+                card.addEventListener('click', function() {
+                    // Убираем выделение у всех карточек
+                    cards.forEach(c => c.classList.remove('selected'));
+                    // Выделяем выбранную карточку
+                    this.classList.add('selected');
+                    gameData.answers.firstImpression = this.dataset.person;
+                });
+            });
+        }
+        
+        // Настройка опций для атрибуции
+        function setupAttributionOptions() {
+            const options = document.querySelectorAll('#screenAttribution .option');
+            options.forEach(option => {
+                option.addEventListener('click', function() {
+                    // Убираем выделение у всех опций
+                    options.forEach(o => o.classList.remove('selected'));
+                    // Выделяем выбранную опцию
+                    this.classList.add('selected');
+                    gameData.answers.attribution = this.dataset.answer;
+                });
+            });
+        }
+        
+        // Настройка опций для стереотипов
+        function setupStereotypeOptions() {
+            const options = document.querySelectorAll('#screenStereotypes .option');
+            options.forEach((option, index) => {
+                option.addEventListener('click', function() {
+                    // Переключаем выделение
+                    this.classList.toggle('selected');
+                    
+                    // Сохраняем ответ
+                    const isSelected = this.classList.contains('selected');
+                    gameData.answers.stereotypes[index] = isSelected;
+                });
+            });
+        }
+        
+        // Настройка опций для эффектов восприятия
+        function setupEffectsOptions() {
+            const scenarioContainers = document.querySelectorAll('#screenEffects .scenario');
+            
+            scenarioContainers.forEach((container, scenarioIndex) => {
+                const options = container.querySelectorAll('.option');
+                
+                options.forEach(option => {
+                    option.addEventListener('click', function() {
+                        // Убираем выделение у других опций в этом сценарии
+                        options.forEach(o => o.classList.remove('selected'));
+                        // Выделяем выбранную опцию
+                        this.classList.add('selected');
+                        // Сохраняем ответ
+                        gameData.answers.effects[scenarioIndex] = this.dataset.effect;
+                    });
+                });
+            });
+        }
+        
+        // Проверка ответа на атрибуцию
+        function checkAttributionAnswer() {
+            const feedback = document.getElementById('feedback2');
+            if (gameData.answers.attribution) {
+                feedback.classList.add('show');
+                
+                // Добавляем балл за любой ответ (обучающая игра)
+                gameData.score += 1;
+            }
+        }
+        
+        // Проверка ответов на стереотипы
+        function checkStereotypesAnswer() {
+            const feedback = document.getElementById('feedback3');
+            feedback.classList.add('show');
+            
+            // Подсчет правильных ответов
+            let correctCount = 0;
+            if (gameData.answers.stereotypes.length > 0) {
+                gameData.answers.stereotypes.forEach((answer, index) => {
+                    const correctAnswer = gameData.correctAnswers.stereotypes[index];
+                    if (answer === correctAnswer) {
+                        correctCount++;
+                    }
+                });
+                
+                // Добавляем баллы (максимум 3 за это задание)
+                gameData.score += Math.min(correctCount, 3);
+            }
+        }
+        
+        // Проверка ответов на эффекты восприятия
+        function checkEffectsAnswer() {
+            const feedback = document.getElementById('feedback4');
+            feedback.classList.add('show');
+            
+            // Подсчет правильных ответов
+            let correctCount = 0;
+            gameData.answers.effects.forEach((answer, index) => {
+                const correctAnswer = gameData.correctAnswers.effects[index];
+                if (answer === correctAnswer) {
+                    correctCount++;
+                }
+            });
+            
+            // Добавляем баллы (максимум 3 за это задание)
+            gameData.score += Math.min(correctCount, 3);
+        }
+        
+        // Расчет итогового счета
+        function calculateScore() {
+            // Добавляем балл за участие в первом задании
+            if (gameData.answers.firstImpression) {
+                gameData.score += 1;
+            }
+            
+            // Обновляем отображение счета
+            document.getElementById('finalScore').textContent = `${gameData.score}/${gameData.maxScore}`;
+            
+            // Сообщение в зависимости от результата
+            const scoreMessage = document.getElementById('scoreMessage');
+            const percentage = (gameData.score / gameData.maxScore) * 100;
+            
+            if (percentage >= 90) {
+                scoreMessage.textContent = "Отличный результат! Вы хорошо разбираетесь в социальной перцепции!";
+            } else if (percentage >= 70) {
+                scoreMessage.textContent = "Хороший результат! Вы понимаете основные механизмы социальной перцепции.";
+            } else if (percentage >= 50) {
+                scoreMessage.textContent = "Неплохой результат! Вы знаете основы социальной перцепции.";
+            } else {
+                scoreMessage.textContent = "Есть куда стремиться! Рекомендуем изучить материалы по социальной психологии.";
+            }
+        }
+        
+        // Показать экран
+        function showScreen(screenName) {
+            // Скрыть все экраны
+            Object.values(screens).forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Показать нужный экран
+            screens[screenName].classList.add('active');
+            gameData.currentScreen = screenName;
+            
+            // Обновить прогресс
+            updateProgress();
+            
+            // Прокрутить к началу
+            window.scrollTo(0, 0);
+        }
+        
+        // Показать обратную связь
+        function showFeedback(feedbackId) {
+            const feedback = document.getElementById(feedbackId);
+            if (feedback) {
+                feedback.classList.add('show');
+                feedback.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        // Обновить индикатор прогресса
+        function updateProgress() {
+            let progress = 0;
+            let text = "1/5";
+            
+            switch(gameData.currentScreen) {
+                case 'theory': progress = 0; text = "1/5"; break;
+                case 'firstImpression': progress = 20; text = "2/5"; break;
+                case 'attribution': progress = 40; text = "3/5"; break;
+                case 'stereotypes': progress = 60; text = "4/5"; break;
+                case 'effects': progress = 80; text = "5/5"; break;
+                case 'results': progress = 100; text = "Завершено!"; break;
+            }
+            
+            progressFill.style.width = `${progress}%`;
+            progressText.textContent = text;
+        }
+        
+        // Перезапуск игры
+        function restartGame() {
+            // Сброс данных
+            gameData.currentScreen = 'theory';
+            gameData.score = 0;
+            gameData.answers = {
+                firstImpression: null,
+                attribution: null,
+                stereotypes: [],
+                effects: []
+            };
+            
+            // Сброс выбранных элементов
+            document.querySelectorAll('.selected').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            // Скрытие обратной связи
+            document.querySelectorAll('.feedback').forEach(feedback => {
+                feedback.classList.remove('show');
+            });
+            
+            // Показать начальный экран
+            showScreen('theory');
+        }
+        
+        // Запуск игры при загрузке страницы
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
